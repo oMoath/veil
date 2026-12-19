@@ -1,12 +1,12 @@
-# Keeps the chat certificate fresh.
-#
 # Issues a Let's Encrypt certificate for VEIL_CHAT_DOMAIN through a Cloudflare DNS challenge and
 # publishes it as chat.pfx on the "chat-certificate" release, where Veil downloads it.
-# The Cloudflare token only ever lives in this repository's secrets.
 #
-# Setup (README, "Hosting the chat endpoint"):
-#   - repository variable  VEIL_CHAT_DOMAIN       e.g. chat.example.com
-#   - repository secret    CLOUDFLARE_API_TOKEN   Zone > DNS > Edit, limited to that one zone
+# Needs:
+#   - a DNS-only A record for VEIL_CHAT_DOMAIN pointing to 127.0.0.1
+#   - repository variable  VEIL_CHAT_DOMAIN
+#   - repository secret    CLOUDFLARE_API_TOKEN   Zone DNS Edit + Zone Read, for that one zone only
+#
+# If the certificate is ever revoked, run this workflow with "force" checked.
 
 name: Chat certificate
 

@@ -263,7 +263,7 @@ internal sealed class ChatProxy
 
         LastProblem = null;
         if (announce)
-            _core.Notify("Chat reconnected.");
+            _core.Notify("Chat reconnected");
         RaiseStateChanged();
     }
 
@@ -307,7 +307,7 @@ internal sealed class ChatProxy
                 return;
         }
 
-        _core.Notify("Chat still hasn't come back. The Riot Client keeps retrying by itself; if it stays offline, " +
+        _core.Notify("Chat is still offline. The Riot Client keeps trying. If it doesn't come back, " +
                      "use \"Restart game\" in the Veil menu.");
     }
 

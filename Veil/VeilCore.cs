@@ -121,11 +121,11 @@ internal sealed class VeilCore
         _ = Task.Run(async () =>
         {
             await Task.Delay(TimeSpan.FromSeconds(8)).ConfigureAwait(false);
-            await session.SendBotMessageAsync($"Hi! I'm Veil. {DescribeStatus()} That's true no matter what the game shows you.").ConfigureAwait(false);
+            await session.SendBotMessageAsync($"This is Veil. {DescribeStatus()} The game may show something else, but this is what friends see.").ConfigureAwait(false);
             await Task.Delay(300).ConfigureAwait(false);
             await session.SendBotMessageAsync("Message me online, away, mobile or offline to switch instantly, without restarting the game.").ConfigureAwait(false);
             await Task.Delay(300).ConfigureAwait(false);
-            await session.SendBotMessageAsync("If chat ever acts up, send repair. Send help for everything else. All of it is in the tray icon too.").ConfigureAwait(false);
+            await session.SendBotMessageAsync("If chat stops working, send repair. Send help to see all commands. The same options are in the Veil tray icon.").ConfigureAwait(false);
         });
     }
 

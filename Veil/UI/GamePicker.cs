@@ -33,7 +33,7 @@ internal sealed class GamePicker : Form
             AutoSize = true,
             Margin = new Padding(0, 0, 0, 4)
         });
-        layout.Controls.Add(Theme.MutedLabel("Veil starts it for you and controls how you appear to friends."));
+        layout.Controls.Add(Theme.MutedLabel("Veil starts the game and sets how friends see you"));
 
         var grid = new TableLayoutPanel { AutoSize = true, ColumnCount = 2, Margin = new Padding(0, 14, 0, 0) };
         var tips = new ToolTip();
@@ -66,7 +66,7 @@ internal sealed class GamePicker : Form
 
         _remember = Theme.Toggle("Remember my choice and skip this screen next time", _ => { });
         layout.Controls.Add(_remember);
-        layout.Controls.Add(Theme.MutedLabel("You can change this later in the Veil control panel."));
+        layout.Controls.Add(Theme.MutedLabel("You can change this later in the control panel"));
 
         Controls.Add(layout);
         ResumeLayout(true);

@@ -140,8 +140,8 @@ internal sealed class ControlPanel : Form
 
         Theme.SetQuietly(_masking, masking);
         _maskingHint.Text = masking
-            ? $"Friends see you as {mode.Label().ToLowerInvariant()}. Changes apply instantly, no restart needed."
-            : "Off: friends see your real status. Pick a status above to hide again.";
+            ? $"Friends see you as {mode.Label().ToLowerInvariant()}. Changes apply right away."
+            : "Friends see your real status. Pick a status above to hide it again.";
 
         switch (_core.Chat.State)
         {
@@ -149,7 +149,7 @@ internal sealed class ControlPanel : Form
                 _chatDot.Color = Theme.Good;
                 _chatLabel.Text = "Connected";
                 _chatDetail.Text = _core.AutoRepair
-                    ? "Veil keeps an eye on the connection and reconnects it if it dies."
+                    ? "Veil reconnects chat by itself if the connection drops"
                     : "Auto-repair is off. Use \"Repair chat now\" if chat stops working.";
                 break;
             case ChatLinkState.Reconnecting:
@@ -157,12 +157,12 @@ internal sealed class ControlPanel : Form
                 _chatLabel.Text = "Reconnecting…";
                 _chatDetail.Text = _core.Chat.LastProblem is { } problem
                     ? $"Last problem: {problem}. The Riot Client reconnects automatically."
-                    : "The Riot Client reconnects automatically.";
+                    : "The Riot Client reconnects by itself";
                 break;
             default:
                 _chatDot.Color = Theme.Warning;
                 _chatLabel.Text = "Waiting for the Riot Client";
-                _chatDetail.Text = "Chat connects after you log in.";
+                _chatDetail.Text = "Chat connects after you log in";
                 break;
         }
 
