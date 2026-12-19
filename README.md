@@ -58,6 +58,10 @@ Veil keeps its settings and log in `%AppData%\Veil`. To keep them somewhere else
 
 ## FAQ
 
+### "Windows protected your PC"
+
+Windows shows this for new programs that aren't signed with a paid code-signing certificate. Click *More info*, then *Run anyway*. Some antivirus programs may also flag Veil, because it starts the Riot Client and can add a line to the hosts file. The full source code is in this repository.
+
 ### Can I invite people, and can they invite me?
 
 You can invite anyone. While you appear offline, friends can't invite you. Send `off` to Veil, accept the invite, then send `on`.

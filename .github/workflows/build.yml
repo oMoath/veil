@@ -53,5 +53,7 @@ jobs:
           Download Veil.exe and run it. Windows 10 or 11, nothing to install.
 
           Close the Riot Client before you start Veil.
+
+          If Windows says "Windows protected your PC", click More info, then Run anyway. Veil isn't signed with a paid certificate, so Windows warns about it.
           "@
           gh release create $env:TAG Veil/bin/Release/net472/Veil.exe --title "Veil $($env:TAG.TrimStart('v'))" --notes $notes --latest
