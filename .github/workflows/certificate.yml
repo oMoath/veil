@@ -89,7 +89,7 @@ jobs:
         if: steps.check.outputs.need == 'true'
         run: |
           if ! gh release view "$TAG" >/dev/null 2>&1; then
-            gh release create "$TAG" --title "Chat certificate" --latest=false \
-              --notes "Used by Veil automatically. Renewed by the Chat certificate workflow; do not edit by hand."
+            gh release create "$TAG" --title "Chat certificate" --prerelease --latest=false \
+              --notes "Veil downloads this file by itself. You don't need it. Download Veil.exe from the latest release instead."
           fi
           gh release upload "$TAG" chat.pfx --clobber

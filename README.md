@@ -6,9 +6,10 @@ Chat keeps working as usual. You can message friends, use lobby, party and champ
 
 ## Usage
 
-1. Close the Riot Client and any Riot games.
-2. Run `Veil.exe`.
-3. Pick a game. Tick *Remember my choice* to skip this screen next time.
+1. Download [Veil.exe](https://github.com/oMoath/veil/releases/latest/download/Veil.exe) from the [latest release](https://github.com/oMoath/veil/releases/latest).
+2. Close the Riot Client and any Riot games.
+3. Run `Veil.exe`.
+4. Pick a game. Tick *Remember my choice* to skip this screen next time.
 
 Veil runs in the notification area. The dot on its icon shows what your friends see:
 
