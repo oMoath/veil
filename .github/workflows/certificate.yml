@@ -26,6 +26,18 @@ permissions:
 concurrency: chat-certificate
 
 jobs:
+  # GitHub turns off scheduled workflows in a public repository after 60 days without activity.
+  # Enabling this workflow again on every run resets that timer, so renewals never stop.
+  keepalive:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Keep the schedule alive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/certificate.yml/enable"
+
   renew:
     runs-on: ubuntu-latest
     env:
