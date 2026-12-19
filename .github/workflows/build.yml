@@ -1,0 +1,37 @@
+name: Build
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Build
+        shell: pwsh
+        env:
+          CHAT_DOMAIN: ${{ vars.VEIL_CHAT_DOMAIN }}
+          CERTIFICATE_URL: https://github.com/${{ github.repository }}/releases/download/chat-certificate/chat.pfx
+        run: |
+          # Without the variable, the defaults in Veil.csproj are used.
+          $endpoint = @()
+          if ($env:CHAT_DOMAIN) { $endpoint = @("-p:VeilChatDomain=$env:CHAT_DOMAIN", "-p:VeilCertificateUrl=$env:CERTIFICATE_URL") }
+          dotnet build Veil.sln -c Release @endpoint
+
+      - name: Upload Veil.exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: Veil
+          path: Veil/bin/Release/net472/Veil.exe

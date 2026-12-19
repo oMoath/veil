@@ -1,0 +1,95 @@
+# Keeps the chat certificate fresh.
+#
+# Issues a Let's Encrypt certificate for VEIL_CHAT_DOMAIN through a Cloudflare DNS challenge and
+# publishes it as chat.pfx on the "chat-certificate" release, where Veil downloads it.
+# The Cloudflare token only ever lives in this repository's secrets.
+#
+# Setup (README, "Hosting the chat endpoint"):
+#   - repository variable  VEIL_CHAT_DOMAIN       e.g. chat.example.com
+#   - repository secret    CLOUDFLARE_API_TOKEN   Zone > DNS > Edit, limited to that one zone
+
+name: Chat certificate
+
+on:
+  schedule:
+    - cron: "17 4 * * 1" # every Monday; renews when fewer than 30 days are left
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Issue a new certificate now, even if the current one is still valid (e.g. after a revocation)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency: chat-certificate
+
+jobs:
+  renew:
+    runs-on: ubuntu-latest
+    env:
+      DOMAIN: ${{ vars.VEIL_CHAT_DOMAIN }}
+      TAG: chat-certificate
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+
+    steps:
+      - name: Check configuration
+        env:
+          HAS_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+        run: |
+          if [ -z "$DOMAIN" ]; then echo "::error::Add the repository variable VEIL_CHAT_DOMAIN (e.g. chat.example.com)."; exit 1; fi
+          if [ "$HAS_TOKEN" != "true" ]; then echo "::error::Add the repository secret CLOUDFLARE_API_TOKEN."; exit 1; fi
+          resolved=$(getent ahostsv4 "$DOMAIN" | awk 'NR==1 {print $1}')
+          if [ "$resolved" != "127.0.0.1" ]; then
+            echo "::warning::$DOMAIN resolves to '${resolved:-nothing}', not 127.0.0.1. Add a DNS-only (grey cloud) A record pointing to 127.0.0.1."
+          fi
+
+      - name: Decide whether to renew
+        id: check
+        run: |
+          need=true
+          if [ "${{ inputs.force }}" != "true" ] && gh release download "$TAG" -p chat.pfx -D current 2>/dev/null; then
+            openssl pkcs12 -in current/chat.pfx -passin pass: -nokeys -clcerts -out current/leaf.pem 2>/dev/null || true
+            if [ -s current/leaf.pem ] \
+               && openssl x509 -in current/leaf.pem -noout -checkend $((30 * 24 * 3600)) \
+               && openssl x509 -in current/leaf.pem -noout -ext subjectAltName | grep -qF "DNS:$DOMAIN"; then
+              need=false
+              echo "Current certificate is valid for more than 30 days: $(openssl x509 -in current/leaf.pem -noout -enddate)"
+            fi
+          fi
+          echo "need=$need" >> "$GITHUB_OUTPUT"
+
+      - name: Issue certificate
+        if: steps.check.outputs.need == 'true'
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/certbot"
+          "$RUNNER_TEMP/certbot/bin/pip" install --quiet certbot certbot-dns-cloudflare
+
+          umask 077
+          printf 'dns_cloudflare_api_token = %s\n' "$CF_TOKEN" > "$RUNNER_TEMP/cloudflare.ini"
+
+          "$RUNNER_TEMP/certbot/bin/certbot" certonly --non-interactive --agree-tos --register-unsafely-without-email \
+            --dns-cloudflare --dns-cloudflare-credentials "$RUNNER_TEMP/cloudflare.ini" --dns-cloudflare-propagation-seconds 30 \
+            --key-type rsa --rsa-key-size 2048 \
+            --config-dir "$RUNNER_TEMP/le" --work-dir "$RUNNER_TEMP/le-work" --logs-dir "$RUNNER_TEMP/le-logs" \
+            -d "$DOMAIN"
+          rm -f "$RUNNER_TEMP/cloudflare.ini"
+
+          # Password-less PFX with the full chain. SHA1/3DES keeps it readable by every Windows 10/11 build.
+          openssl pkcs12 -export -out chat.pfx \
+            -inkey "$RUNNER_TEMP/le/live/$DOMAIN/privkey.pem" -in "$RUNNER_TEMP/le/live/$DOMAIN/fullchain.pem" \
+            -passout pass: -keypbe PBE-SHA1-3DES -certpbe PBE-SHA1-3DES -macalg SHA1
+          openssl pkcs12 -in chat.pfx -passin pass: -nokeys -clcerts | openssl x509 -noout -subject -enddate
+
+      - name: Publish
+        if: steps.check.outputs.need == 'true'
+        run: |
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --title "Chat certificate" --latest=false \
+              --notes "Used by Veil automatically. Renewed by the Chat certificate workflow; do not edit by hand."
+          fi
+          gh release upload "$TAG" chat.pfx --clobber
